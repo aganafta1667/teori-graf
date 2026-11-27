@@ -20,11 +20,6 @@
 ### [Laporan Tugas](https://drive.google.com/file/d/17GgQETRx4YK6RTayuqZUJ6v2TZ9wCZdk/view?usp=drive_link)
 <br>
 
-## Praktikum 1 - Implementasi Program “Largest Monotonically Increasing Subsequence” 
-### [Source Code](/praktikum-1/lmis.cpp)
-### [Laporan Tugas](/praktikum-1/README.md)
-<br>
-
 ## Tugas 3 - Graph Traversals
 ### [Source Code](/tugas-3/)
 ### [Laporan Tugas](https://drive.google.com/file/d/1S2sPTs6tUY5PqyKGQ_W1hUfpN1YNqwTy/view?usp=drive_link)
@@ -40,4 +35,14 @@
 
 ## Tugas 6 - Planarity
 ### [Laporan Tugas](https://drive.google.com/file/d/1nFzMoPaZHROUUfQTmH-QD5kcK8wLtEG7/view?usp=sharing)
+<br>
+
+## Praktikum 1 - Implementasi Program “Largest Monotonically Increasing Subsequence” 
+### [Source Code](/praktikum-1/lmis.cpp)
+### [Laporan Tugas](/praktikum-1/README.md)
+<br>
+
+## Praktikum 2 - Mengimplementasikan Program untuk Menyelesaikan Permasalahan "The Knight's Tour"
+### [Source Code](praktikum-2/knightsTour.cpp)
+### [Laporan Tugas](praktikum-2/README.md)
 <br>
