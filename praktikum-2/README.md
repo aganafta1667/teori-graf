@@ -25,8 +25,6 @@ Program mendukung dua mode perjalanan:
 
 ### Metode Penyelesaian
 
-Pada praktikum ini digunakan gabungan tiga pendekatan:
-
 **1. Depth-First Search (DFS)**
 
 DFS menelusuri suatu kemungkinan jalur sedalam mungkin sebelum mencoba jalur alternatif.
@@ -37,23 +35,21 @@ Jika suatu jalur tidak dapat menghasilkan perjalanan yang valid, algoritma memba
 
 **3. Warnsdorff's Heuristic**
 
-Heuristik Warnsdorff mengutamakan langkah menuju kotak yang memiliki jumlah kemungkinan langkah lanjutan paling sedikit.
+Heuristik Warnsdorff mengutamakan langkah menuju kotak yang memiliki jumlah kemungkinan langkah lanjutan paling sedikit. Tujuannya adalah mengunjungi kotak yang sulit dijangkau terlebih dahulu agar tidak tertinggal pada akhir pencarian.
 
-Tujuannya adalah mengunjungi kotak yang sulit dijangkau terlebih dahulu agar tidak tertinggal pada akhir pencarian.
+Dari ketiga algoritma tersebut dikombinasikan untuk mengurangi jumlah percabangan yang perlu dieksplorasi dibandingkan pencarian DFS tanpa pengurutan.
 
-Ketiga pendekatan ini dikombinasikan untuk mengurangi jumlah percabangan yang perlu dieksplorasi dibandingkan pencarian DFS tanpa pengurutan kandidat.
 
----
 
 ## Algoritma
 
 Langkah-langkah penyelesaian Knight's Tour:
 
-1. Inisialisasi papan catur berukuran 8×8 menggunakan nilai `-1` sebagai penanda kotak yang belum dikunjungi.
+1. Menginisialisasi papan catur berukuran 8×8 menggunakan nilai `-1` sebagai penanda kotak yang belum dikunjungi.
 2. Pengguna memilih mode Open Tour atau Closed Tour.
 3. Pengguna memasukkan koordinat awal berupa baris dan kolom dengan rentang 0 hingga 7.
 4. Program memvalidasi mode dan koordinat.
-5. Kotak awal diberi nilai `0`.
+5. Memberi nilai 0 pada kotak awal
 6. Program mengevaluasi delapan kemungkinan gerakan kuda.
 7. Setiap gerakan diperiksa berdasarkan batas papan dan status kunjungan.
 8. Untuk setiap kandidat valid, program menghitung derajatnya, yaitu jumlah kemungkinan langkah lanjutan.
@@ -66,11 +62,10 @@ Langkah-langkah penyelesaian Knight's Tour:
 15. Untuk Closed Tour, solusi harus memenuhi syarat tambahan bahwa kotak terakhir terhubung dengan kotak awal.
 16. Program menampilkan matriks 8×8 berisi urutan langkah dari `0` hingga `63`.
 
----
 
 ## Implementasi Program
 
-Bahasa pemrograman yang digunakan adalah **C++17**.
+[Algoritma Knight's Tour](knightsTour.cpp)
 
 ```cpp
 #include <iostream>
@@ -83,10 +78,8 @@ using namespace std;
 class KnightsTour {
 private:
     static constexpr int N = 8;
-
     vector<vector<int>> board;
 
-    // Delapan kemungkinan gerakan kuda
     const int dx[8] = {2, 1, -1, -2, -2, -1, 1, 2};
     const int dy[8] = {1, 2, 2, 1, -1, -2, -2, -1};
 
@@ -103,24 +96,16 @@ private:
         int secondDegree;
     };
 
-    // Periksa apakah koordinat berada di dalam papan
     bool inside(int x, int y) const {
-        return x >= 0 && x < N &&
-               y >= 0 && y < N;
+        return x >= 0 && x < N && y >= 0 && y < N;
     }
 
-    // Periksa apakah dua kotak terhubung
-    // oleh satu gerakan kuda yang valid
-    bool knightMove(int x1, int y1,
-                    int x2, int y2) const {
+    bool knightMove(int x1, int y1, int x2, int y2) const {
         int a = abs(x1 - x2);
         int b = abs(y1 - y2);
-
-        return (a == 2 && b == 1) ||
-               (a == 1 && b == 2);
+        return (a == 2 && b == 1) || (a == 1 && b == 2);
     }
 
-    // Hitung jumlah langkah lanjutan yang valid
     int getDegree(int x, int y) const {
         int degree = 0;
 
@@ -128,16 +113,9 @@ private:
             int nx = x + dx[i];
             int ny = y + dy[i];
 
-            if (!inside(nx, ny))
-                continue;
-
-            if (board[nx][ny] != -1)
-                continue;
-
-            // Sisakan kotak terakhir untuk Closed Tour
-            if (closed &&
-                nx == endX && ny == endY)
-                continue;
+            if (!inside(nx, ny)) continue;
+            if (board[nx][ny] != -1) continue;
+            if (closed && nx == endX && ny == endY) continue;
 
             degree++;
         }
@@ -145,7 +123,6 @@ private:
         return degree;
     }
 
-    // Tie-breaker ketika degree sama
     int getSecondDegree(int x, int y) const {
         int total = 0;
 
@@ -153,155 +130,100 @@ private:
             int nx = x + dx[i];
             int ny = y + dy[i];
 
-            if (!inside(nx, ny))
-                continue;
-
-            if (board[nx][ny] != -1)
-                continue;
-
-            if (closed &&
-                nx == endX && ny == endY)
-                continue;
+            if (!inside(nx, ny)) continue;
+            if (board[nx][ny] != -1) continue;
+            if (closed && nx == endX && ny == endY) continue;
 
             total += getDegree(nx, ny);
         }
-
         return total;
     }
 
-    // DFS dan Backtracking
     bool dfs(int x, int y, int step) {
         calls++;
 
-        // Batasi jumlah pemanggilan rekursif
-        if (calls > limit)
-            return false;
+        if (calls > limit) return false;
 
-        // Semua 64 kotak sudah dikunjungi
         if (step == N * N) {
-            if (!closed)
-                return true;
+            if (!closed) return true;
 
-            // Closed Tour harus dapat kembali
-            // ke kotak awal dengan satu langkah kuda
-            return knightMove(
-                x, y, startX, startY
-            );
+            return knightMove(x, y, startX, startY);
         }
 
         vector<Candidate> candidates;
 
-        // Bangkitkan semua kandidat langkah
-        for (int i = 0; i < 8; i++) {
-            int nx = x + dx[i];
-            int ny = y + dy[i];
+        for (int i = 0; i < 8; i++) { int nx = x + dx[i]; int ny = y + dy[i];
 
-            if (!inside(nx, ny))
-                continue;
+            if (!inside(nx, ny)) continue;
 
-            if (board[nx][ny] != -1)
-                continue;
+            if (board[nx][ny] != -1) continue;
 
             if (closed) {
-                // Jangan kunjungi kotak akhir
-                // sebelum langkah terakhir
-                if (step < N * N - 1 &&
-                    nx == endX && ny == endY)
-                    continue;
-
-                // Langkah terakhir harus menuju
-                // kotak akhir yang telah ditentukan
-                if (step == N * N - 1 &&
-                    (nx != endX || ny != endY))
-                    continue;
+                if (step < N * N - 1 && nx == endX && ny == endY) continue;
+                if (step == N * N - 1 && (nx != endX || ny != endY)) continue;
             }
 
-            candidates.push_back({
-                nx,
-                ny,
-                getDegree(nx, ny),
-                getSecondDegree(nx, ny)
+            candidates.push_back({ 
+                nx, ny, getDegree(nx, ny), getSecondDegree(nx, ny)
             });
         }
 
-        // Warnsdorff's Heuristic
         sort(
             candidates.begin(),
             candidates.end(),
             [](const Candidate& a,
                const Candidate& b) {
 
-                if (a.degree != b.degree)
-                    return a.degree < b.degree;
+                if (a.degree != b.degree) return a.degree < b.degree;
 
-                if (a.secondDegree != b.secondDegree)
-                    return a.secondDegree < b.secondDegree;
+                if (a.secondDegree != b.secondDegree) return a.secondDegree < b.secondDegree;
 
-                if (a.x != b.x)
-                    return a.x < b.x;
+                if (a.x != b.x) return a.x < b.x;
 
                 return a.y < b.y;
             }
         );
 
-        // Coba setiap kandidat secara berurutan
         for (const Candidate& next : candidates) {
-            // Tandai kotak sebagai dikunjungi
             board[next.x][next.y] = step;
 
-            // Pencarian rekursif
             if (dfs(next.x, next.y, step + 1))
                 return true;
 
-            // Backtracking
             board[next.x][next.y] = -1;
         }
 
         return false;
     }
 
-    bool solveFrom(int x, int y,
-                   bool closedMode) {
+    bool solveFrom(int x, int y, bool closedMode) {
 
-        board.assign(
-            N, vector<int>(N, -1)
-        );
+        board.assign(N, vector<int>(N, -1));
 
         closed = closedMode;
         startX = x;
         startY = y;
-
         endX = -1;
         endY = -1;
-
         calls = 0;
-
-        // Batas pencarian praktis
         limit = closed ? 30000 : 2000000;
 
-        // Tandai posisi awal
         board[x][y] = 0;
 
-        if (!closed)
-            return dfs(x, y, 1);
+        if (!closed) return dfs(x, y, 1);
 
-        // Pada Closed Tour, kotak terakhir
-        // harus bertetangga dengan kotak awal
         for (int i = 0; i < 8; i++) {
             int nx = x + dx[i];
             int ny = y + dy[i];
 
-            if (!inside(nx, ny))
-                continue;
+            if (!inside(nx, ny)) continue;
 
             endX = nx;
             endY = ny;
 
-            if (dfs(x, y, 1))
-                return true;
+            if (dfs(x, y, 1)) return true;
 
-            if (calls > limit)
-                return false;
+            if (calls > limit) return false;
         }
 
         return false;
@@ -313,19 +235,12 @@ public:
             return solveFrom(x, y, false);
         }
 
-        // Coba Closed Tour dari posisi pengguna
         if (solveFrom(x, y, true))
             return true;
 
-        // Solusi cadangan:
-        // bangun satu cycle dari (0,0)
         if (!solveFrom(0, 0, true))
             return false;
 
-        // Hamiltonian Cycle dapat dimulai
-        // dari vertex mana pun pada cycle.
-        // Geser nomor langkah agar titik
-        // pengguna menjadi langkah ke-0.
         int shift = board[x][y];
 
         for (int i = 0; i < N; i++) {
@@ -335,7 +250,6 @@ public:
                     % (N * N);
             }
         }
-
         return true;
     }
 
@@ -350,8 +264,7 @@ public:
             cout << '\n';
         }
 
-        cout << "\nNumbers 0 to 63 represent "
-             << "the order of visited squares.\n";
+        cout << "\nNumbers 0 to 63 represent " << "the order of visited squares.\n";
     }
 };
 
@@ -389,10 +302,8 @@ int main() {
         return 1;
     }
 
-    if (x < 0 || x >= 8 ||
-        y < 0 || y >= 8) {
-        cout << "Error: Coordinates must be "
-             << "between 0 and 7!\n";
+    if (x < 0 || x >= 8 || y < 0 || y >= 8) {
+        cout << "Error: Coordinates must be " << "between 0 and 7!\n";
         return 1;
     }
 
@@ -405,34 +316,9 @@ int main() {
         cout << "\nNo tour found within "
              << "the search limit.\n";
     }
-
     return 0;
 }
 ```
-
-### Cara Menjalankan Program
-
-Kompilasi program menggunakan compiler C++ yang mendukung standar C++17.
-
-**Kompilasi:**
-
-```bash
-g++ -std=c++17 -O2 knights_tour.cpp -o knights_tour
-```
-
-**Menjalankan pada Linux:**
-
-```bash
-./knights_tour
-```
-
-**Menjalankan pada Windows:**
-
-```powershell
-.\knights_tour.exe
-```
-
----
 
 ## Penjelasan Program
 
@@ -661,110 +547,41 @@ Perlu diperhatikan bahwa pencarian yang gagal karena batas eksplorasi tidak memb
 
 ## Hasil Output Program
 
-Bagian berikut menampilkan contoh hasil yang telah diperiksa melalui simulasi logika algoritma yang ekuivalen dengan implementasi.
-
-### Pengujian 1: Open Tour
-
-**Tujuan:** Mengetahui apakah kuda mampu mengunjungi seluruh 64 kotak tepat satu kali tanpa harus kembali ke posisi awal.
+### Pengujian 1 - Open Tour
 
 **Input:**
 
 ```text
 Choose mode (1/2): 1
-Enter start row (0-7): 0
-Enter start column (0-7): 0
+Enter start row (0-7): 2
+Enter start column (0-7): 3
 ```
 
-**Contoh Output:**
+**Output:**
 
-```text
-Tour found successfully!
+![Pengujian-1](images/uji-1.png)
 
-Knight's Tour Result:
 
-  0  3 38 19 22  5 24 27
- 37 18  1  4 39 26 21  6
-  2 53 36 49 20 23 28 25
- 17 42 51 54 35 40  7 60
- 52 13 48 41 50 59 34 29
- 43 16 55 58 47 32 61  8
- 12 57 14 45 10 63 30 33
- 15 44 11 56 31 46  9 62
+Pada hasil tersebut dapat dilihat bahwa program menghasilkan matriks 8×8 yang berisi seluruh nomor langkah dari 0 hingga 63. Setiap nomor muncul tepat satu kali, sehingga tidak terdapat kotak yang dikunjungi ulang. Seluruh pasangan langkah berurutan juga memenuhi aturan gerakan kuda. Posisi terakhir tidak diwajibkan terhubung kembali dengan posisi awal.
 
-Numbers 0 to 63 represent
-the order of visited squares.
-```
-
-**Hasil yang diperoleh:**
-
-Program menghasilkan matriks 8×8 yang berisi seluruh nomor langkah dari 0 hingga 63.
-
-Setiap nomor muncul tepat satu kali, sehingga tidak terdapat kotak yang dikunjungi ulang.
-
-Seluruh pasangan langkah berurutan juga memenuhi aturan gerakan kuda.
-
-Karena seluruh vertex berhasil dikunjungi, solusi memenuhi karakteristik Hamiltonian Path.
-
-Posisi terakhir tidak diwajibkan terhubung kembali dengan posisi awal.
-
-Dengan demikian, pengujian Open Tour dinyatakan berhasil.
-
-### Pengujian 2: Closed Tour
-
-**Tujuan:** Memastikan seluruh kotak dikunjungi tepat satu kali dan posisi terakhir dapat terhubung kembali dengan posisi awal.
+### Pengujian 2 -Closed Tour
 
 **Input:**
 
 ```text
 Choose mode (1/2): 2
-Enter start row (0-7): 0
-Enter start column (0-7): 0
+Enter start row (0-7): 7
+Enter start column (0-7): 3
 ```
 
-**Contoh Output:**
+**Output:**
 
-```text
-Tour found successfully!
+![Pengujian-2](images/uji-2.png)
 
-Knight's Tour Result:
 
-  0  3 38 19 22  5 24 27
- 37 18  1  4 39 26 21  6
-  2 63 36 57 20 23 28 25
- 17 60 47 40 35 58  7 42
- 48 13 62 59 56 41 34 29
- 61 16 55 46 51 32 43  8
- 12 49 14 53 10 45 30 33
- 15 54 11 50 31 52  9 44
+Pada hasil tersebut dapat dilihat bahwa program berhasil menemukan rute yang mengunjungi seluruh 64 kotak tepat satu kali. Posisi awal berada di `(7,3)` dengan nomor langkah `0` dan posisi terakhir berada di `(6,1)` dengan nomor langkah `63`, dimana selisih koordinatnya adalah `|6 - 7| = 1 , |1 - 3| = 2` yang memenuhi aturan gerakan kusa
 
-Numbers 0 to 63 represent
-the order of visited squares.
-```
-
-**Hasil yang diperoleh:**
-
-Program berhasil menemukan rute yang mengunjungi seluruh 64 kotak tepat satu kali.
-
-Posisi awal berada di `(0,0)` dengan nomor langkah `0`.
-
-Posisi terakhir berada di `(2,1)` dengan nomor langkah `63`.
-
-Selisih koordinatnya adalah:
-
-```text
-|2 - 0| = 2
-|1 - 0| = 1
-```
-
-Selisih tersebut memenuhi aturan gerakan kuda.
-
-Dengan demikian, kuda dapat kembali ke posisi awal menggunakan satu gerakan tambahan, sehingga urutan perjalanan membentuk Hamiltonian Cycle.
-
-Pengujian Closed Tour dinyatakan berhasil.
-
-### Pengujian 3: Input Tidak Valid
-
-**Tujuan:** Memastikan program menolak koordinat di luar papan.
+### Pengujian 3 - Input Tidak Valid
 
 **Input:**
 
@@ -776,17 +593,7 @@ Enter start column (0-7): 0
 
 **Output:**
 
-```text
-Error: Coordinates must be between 0 and 7!
-```
-
-**Hasil yang diperoleh:**
-
-Program menolak input karena koordinat baris `8` berada di luar rentang yang diperbolehkan.
-
-Indeks yang valid adalah 0 sampai 7 untuk baris maupun kolom.
-
-Validasi ini mencegah akses terhadap elemen array di luar batasnya.
+![Pengujian-3](images/uji-3.png)
 
 ### Pengujian 4: Mode Tidak Valid
 
@@ -798,87 +605,7 @@ Choose mode (1/2): 3
 
 **Output:**
 
-```text
-Error: Invalid mode!
-```
-
-**Hasil yang diperoleh:**
-
-Program menolak pilihan mode selain 1 dan 2 sehingga pengguna tidak dapat menjalankan mode yang tidak tersedia.
-
----
-
-## Analisis Kompleksitas
-
-Misalkan ukuran papan adalah N×N, sehingga terdapat N² vertex.
-
-### Kompleksitas Waktu
-
-**1. Inisialisasi papan**
-
-Seluruh N² elemen papan diinisialisasi menggunakan nilai `-1`.
-
-Kompleksitas:
-
-```text
-O(N²)
-```
-
-**2. Pemeriksaan gerakan kuda**
-
-Setiap petak memiliki paling banyak delapan kemungkinan gerakan kuda.
-
-Karena jumlah ini konstan, pengecekan satu posisi memiliki kompleksitas:
-
-```text
-O(1)
-```
-
-**3. Perhitungan degree**
-
-Fungsi `getDegree()` memeriksa paling banyak delapan tetangga.
-
-Kompleksitas:
-
-```text
-O(1)
-```
-
-**4. DFS dan Backtracking**
-
-Pada kondisi terburuk, DFS dapat mengeksplorasi sangat banyak kombinasi urutan kunjungan.
-
-Setiap posisi memiliki paling banyak delapan kandidat gerakan dan kedalaman pencarian maksimum mencapai N².
-
-Batas atas kasar kompleksitas waktu adalah:
-
-```text
-O(8^(N²))
-```
-
-Kompleksitas ini menunjukkan pertumbuhan eksponensial terhadap jumlah petak.
-
-Walaupun demikian, batas tersebut sangat longgar karena gerakan tidak boleh mengunjungi kembali petak yang sudah dikunjungi.
-
-Warnsdorff's Heuristic mengurangi pencarian yang diperlukan pada banyak kasus, tetapi tidak menghilangkan kemungkinan kompleksitas eksponensial.
-
-### Kompleksitas Ruang
-
-Komponen utama penggunaan memori:
-
-1. Matriks papan berukuran N×N.
-2. Stack rekursi DFS dengan kedalaman maksimum N².
-3. Daftar kandidat gerakan dengan jumlah maksimum delapan per pemanggilan.
-
-Dengan demikian, kompleksitas ruang keseluruhan adalah:
-
-```text
-O(N²)
-```
-
-Untuk papan 8×8, penggunaan memori relatif kecil karena hanya terdapat 64 kotak.
-
----
+![Pengujian-4](images/uji-4.png)
 
 ## Kesimpulan
 
@@ -888,15 +615,4 @@ Pendekatan **Depth-First Search (DFS)** digunakan untuk menelusuri kemungkinan j
 
 Penggunaan **Warnsdorff's Heuristic** membantu mengoptimalkan proses pencarian dengan memprioritaskan kotak yang memiliki kemungkinan langkah lanjutan paling sedikit.
 
-Program mendukung dua mode perjalanan:
-
-1. **Open Tour**, yang menghasilkan Hamiltonian Path melalui seluruh kotak papan catur.
-2. **Closed Tour**, yang menghasilkan Hamiltonian Cycle dengan memastikan posisi terakhir dapat terhubung kembali ke posisi awal.
-
-Berdasarkan simulasi algoritma, kedua mode dapat menghasilkan urutan kunjungan 64 kotak yang valid. Program juga dilengkapi validasi input untuk mencegah penggunaan koordinat maupun mode yang tidak sesuai.
-
-Dari praktikum ini dapat disimpulkan bahwa kombinasi DFS, Backtracking, dan heuristik merupakan pendekatan yang efektif secara praktis untuk menyelesaikan permasalahan pencarian lintasan dalam graf, khususnya Knight's Tour pada papan catur 8×8.
-
----
-
-**Catatan:** Matriks pengujian telah diperiksa menggunakan simulasi algoritma yang ekuivalen. Hasil tersebut belum berasal dari eksekusi langsung berkas C++ melalui compiler, sehingga pengujian kompilasi dan dokumentasi terminal tetap perlu dilakukan sebelum pengumpulan praktikum.
+Dari praktikum ini dapat disimpulkan bahwa kombinasi DFS, Backtracking, dan heuristik merupakan cara yang efektif untuk menyelesaikan permasalahan pencarian lintasan dalam graf, khususnya Knight's Tour pada papan catur 8×8.
